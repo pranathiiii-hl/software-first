@@ -1,0 +1,99 @@
+# main.py
+# Author: Pranathi H L
+# Description: Simple command-line Task Tracker software
+
+import json
+import os
+from datetime import datetime
+
+DATA_FILE = "tasks.json"
+
+# Load existing tasks
+def load_tasks():
+    if not os.path.exists(DATA_FILE):
+        return []
+    with open(DATA_FILE, "r") as file:
+        return json.load(file)
+
+# Save tasks
+def save_tasks(tasks):
+    with open(DATA_FILE, "w") as file:
+        json.dump(tasks, file, indent=4)
+
+# Add a task
+def add_task():
+    title = input("Enter task title: ")
+    deadline = input("Enter deadline (YYYY-MM-DD) or leave blank: ")
+    task = {
+        "title": title,
+        "deadline": deadline if deadline else "No deadline",
+        "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "completed": False
+    }
+    tasks = load_tasks()
+    tasks.append(task)
+    save_tasks(tasks)
+    print(f"✅ Task '{title}' added!")
+
+# List all tasks
+def list_tasks():
+    tasks = load_tasks()
+    if not tasks:
+        print("No tasks found.")
+        return
+    print("\nYour Tasks:")
+    for i, task in enumerate(tasks, 1):
+        status = "✔️" if task["completed"] else "❌"
+        print(f"{i}. {task['title']} | Deadline: {task['deadline']} | {status}")
+
+# Mark task as completed
+def complete_task():
+    list_tasks()
+    try:
+        index = int(input("Enter task number to mark complete: ")) - 1
+        tasks = load_tasks()
+        tasks[index]["completed"] = True
+        save_tasks(tasks)
+        print(f"🎉 Task '{tasks[index]['title']}' marked complete!")
+    except (ValueError, IndexError):
+        print("Invalid task number.")
+
+# Delete a task
+def delete_task():
+    list_tasks()
+    try:
+        index = int(input("Enter task number to delete: ")) - 1
+        tasks = load_tasks()
+        deleted = tasks.pop(index)
+        save_tasks(tasks)
+        print(f"🗑️ Task '{deleted['title']}' deleted.")
+    except (ValueError, IndexError):
+        print("Invalid task number.")
+
+# Menu
+def main():
+    while True:
+        print("\n=== Task Tracker ===")
+        print("1. Add task")
+        print("2. View tasks")
+        print("3. Mark as complete")
+        print("4. Delete task")
+        print("5. Exit")
+
+        choice = input("Choose an option (1-5): ")
+        if choice == "1":
+            add_task()
+        elif choice == "2":
+            list_tasks()
+        elif choice == "3":
+            complete_task()
+        elif choice == "4":
+            delete_task()
+        elif choice == "5":
+            print("👋 Exiting Task Tracker. Goodbye!")
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+if __name__ == "__main__":
+    main()
